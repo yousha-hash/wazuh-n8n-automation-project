@@ -1,0 +1,163 @@
+{
+  "name": "My workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "51f18a37-78f4-46eb-9ecc-eb5c38c74169",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "9efb74a6-e592-4266-a5c7-d930d70b2be7",
+      "name": "Webhook",
+      "webhookId": "51f18a37-78f4-46eb-9ecc-eb5c38c74169"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "56f15ff6-c6b3-4b04-a8b6-048b19911b06",
+              "name": "agent_name",
+              "value": "={{ $json.body.agent.name }}",
+              "type": "string"
+            },
+            {
+              "id": "b2854868-c75e-4976-bc78-3bd4a82f4203",
+              "name": "rule_description",
+              "value": "={{ $json.body.rule.description }}",
+              "type": "string"
+            },
+            {
+              "id": "aee7c56e-9aac-459d-83fd-04515b4ac3b7",
+              "name": "severity_level",
+              "value": "={{ $json.body.rule.level }}",
+              "type": "string"
+            },
+            {
+              "id": "40ca9d6e-2d7e-4efc-91df-8bdd35bdeaf2",
+              "name": "source_ip",
+              "value": "={{ $json.body.data.srcip }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        144,
+        48
+      ],
+      "id": "474ece48-009c-41f5-bf35-1cc48bc83a56",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "sendTo": "youshakamal924@gmail.com",
+        "subject": "=Wazuh Alert - {{ $json.severity_level }}",
+        "emailType": "text",
+        "message": "=Agent: {{ $json.agent_name }} \n Rule: {{ $json.rule_description }} \n Severity: {{ $json.severity_level }} \n IP: {{ $json.source_ip }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        352,
+        48
+      ],
+      "id": "c1e86855-5d4d-4e3c-bed0-ce37e90894de",
+      "name": "Send a message",
+      "webhookId": "0ee9da6a-403b-4b5f-a079-2e71748407e0",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "itiTN1PmR9hKU9Z0",
+          "name": "Gmail OAuth2 API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "C0ANL7TDQCD",
+          "mode": "list",
+          "cachedResultName": "security-alerts"
+        },
+        "text": "=🚨 Wazuh Alert! Agent: {{ $('Edit Fields').item.json.agent_name }} | Rule: {{ $('Edit Fields').item.json.rule_description }} | Severity: {{ $('Edit Fields').item.json.severity_level }} | IP: {{ $('Edit Fields').item.json.source_ip }}",
+        "otherOptions": {}
+      },
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.4,
+      "position": [
+        560,
+        48
+      ],
+      "id": "2d978f0b-c68c-43b1-8921-5909ac607f13",
+      "name": "Send a message1",
+      "webhookId": "1e0bb17b-2a4a-48c1-aeb1-82385b5270bd",
+      "credentials": {
+        "slackOAuth2Api": {
+          "id": "9xFAHDqf2v4r7nwk",
+          "name": "Slack OAuth2 API"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a message": {
+      "main": [
+        [
+          {
+            "node": "Send a message1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "60377bdc-5ff7-4f1d-b98e-0ef23e621e15",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "6f14a5c10ca23dba765d4bfbbe3a12c35a838019ee9ee71ad73d6af05c15a6bb"
+  },
+  "id": "Lyxvo86tKdnaXanZ",
+  "tags": []
+}
